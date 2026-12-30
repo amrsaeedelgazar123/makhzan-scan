@@ -1,47 +1,81 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>حركات المخزن</title>
+<meta name="theme-color" content="#12506f">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif;background:#eef1f3;color:#17242c;padding:10px 10px 96px}
-.card{background:#fff;border:1px solid #d3dbe0;border-radius:10px;padding:12px;margin:0 0 10px}
-label{display:block;font-size:14px;color:#4b5d68;margin-bottom:4px}
-input{width:100%;font:inherit;font-size:17px;padding:10px;border:1px solid #9fb0ba;border-radius:8px;background:#fff;color:inherit}
-button{font:inherit;min-height:46px;border-radius:8px;border:1px solid #9fb0ba;background:#fff;color:#17242c;padding:6px 14px}
-button:focus-visible,input:focus-visible{outline:3px solid #6bb0d6;outline-offset:1px}
-.seg{display:flex;gap:8px}.seg button{flex:1}
-.seg .on{background:#17506e;color:#fff;border-color:#17506e}
-#mRet.on{background:#a13c1c;border-color:#a13c1c}
-#cl button{display:block;width:100%;text-align:right;margin-top:6px}
-#cam{position:relative;background:#10181d;border-radius:8px;overflow:hidden;display:none;margin-top:10px}
-video{display:block;width:100%;max-height:44vh;object-fit:cover}
-#cam:after{content:"";position:absolute;inset:18% 26%;border:3px solid #fff;border-radius:10px;opacity:.8;pointer-events:none}
-#msg{padding:10px 12px;border-radius:8px;margin:10px 0 0;display:none}
-.ok{background:#dff2e4;color:#145228}.bad{background:#fbe3dc;color:#7d2409}.info{background:#e2edf4;color:#17415a}
-.it{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #e3e9ec}
-.it:first-child{border-top:0}.it .n{flex:1;min-width:0;overflow-wrap:anywhere}.it small{display:block;color:#566873}
-.it button{width:46px;padding:0;font-size:21px}.it b{min-width:24px;text-align:center;font-size:19px}
-#bar{position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid #c4ced4;padding:10px}
-#save{width:100%;min-height:56px;font-size:19px;font-weight:700;background:#17693a;color:#fff;border-color:#17693a}
-#save:disabled{background:#c3ccd1;border-color:#c3ccd1;color:#44525b}
-#pend{color:#7d2409;font-weight:700}
+:root{--ink:#14242e;--mute:#566a76;--line:#d9e1e6;--bg:#eef2f4;--pri:#12506f;--pri2:#0c3a52;--ok:#146c3c;--red:#a8321a}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.55 system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:104px}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:10px 14px 0}
+header h1{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#net{font-size:13px;font-weight:600;background:var(--pri2);border-radius:20px;padding:3px 11px}
+#net.wait{background:#ffd98a;color:#4a3200}
+nav{display:flex}
+nav button{flex:1;background:none;border:0;border-bottom:4px solid transparent;border-radius:0;color:#c5d9e4;min-height:46px;font-weight:700}
+nav .on{color:#fff;border-color:#fff}
+main{max-width:640px;margin:auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+label,.lab{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 5px}
+input{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1px solid #a9b8c1;border-radius:10px;background:#fff;color:inherit}
+button{font:inherit;min-height:48px;border-radius:10px;border:1px solid #a9b8c1;background:#fff;color:var(--ink);padding:6px 14px}
+button:active{filter:brightness(.94)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #58a6cf;outline-offset:1px}
+.seg{display:flex;gap:4px;background:#e1e8ec;border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;font-weight:700;color:var(--mute)}
+.seg .on{background:#fff;color:var(--pri);box-shadow:0 1px 3px #0003}
+#mRet.on{background:var(--red);color:#fff}
+.two{display:grid;gap:12px}
+#cl button,#sl button{display:block;width:100%;text-align:right;margin-top:6px}
+.cust{display:flex;align-items:center;justify-content:space-between}
+#camB{width:100%;min-height:60px;font-size:18px;font-weight:700;background:var(--pri);border-color:var(--pri);color:#fff}
+#picB{width:100%;margin-top:8px}
+#cam{position:relative;background:#10181d;border-radius:12px;overflow:hidden;display:none;margin-bottom:10px}
+video{display:block;width:100%;height:46vh;object-fit:cover}
+#cam:after{content:"";position:absolute;top:50%;left:50%;width:min(56vw,220px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:18px;pointer-events:none}
+#msg{position:fixed;z-index:9;left:12px;right:12px;top:112px;max-width:616px;margin:auto;padding:12px 14px;border-radius:12px;display:none;font-weight:600;box-shadow:0 4px 16px #0004}
+.ok{background:#d8f0df;color:#0f4a27}.bad{background:#fbdcd3;color:#74200b}.info{background:#dcebf4;color:#123f5a}
+.it{display:flex;gap:8px;align-items:center;padding:11px 0;border-top:1px solid #e6ecef}
+.it .n{flex:1;min-width:0;overflow-wrap:anywhere}.it small{display:block;color:var(--mute);font-size:13.5px}
+.q{width:48px;padding:0;font-size:22px}.it b{min-width:26px;text-align:center;font-size:20px}
+.empty{color:var(--mute);padding:6px 0}
 h2{font-size:16px;margin:0 0 4px}
-details{border-top:1px solid #d3dbe0}details:first-child{border-top:0}
-summary{padding:12px 0;font-weight:700;cursor:pointer}summary small{display:block;font-weight:400;color:#566873}
+#bar{position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);padding:10px 12px}
+#save{display:block;width:100%;max-width:616px;margin:auto;min-height:60px;font-size:19px;font-weight:700;background:var(--ok);color:#fff;border-color:var(--ok)}
+#save.ret{background:var(--red);border-color:var(--red)}
+#save:disabled{background:#cdd6db;border-color:#cdd6db;color:#4a5b65}
+details{border-top:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span:before{content:"+";display:inline-block;width:22px;color:var(--pri);font-size:20px}
+details[open]>summary span:before{content:"−"}
+summary small{font-weight:600;color:var(--mute);text-align:left}
+.y{border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 14px;margin-bottom:12px}
+.y>summary{font-size:20px}.m{margin-right:6px}.d{margin-right:14px}
+.d>summary{font-weight:600}
+.del{color:var(--red);border-color:#dfb4a8;padding:4px 12px}
+.yes{background:var(--red);border-color:var(--red);color:#fff;padding:4px 12px}
+[hidden]{display:none!important}
 </style></head><body>
-<div class="card"><div class="seg"><button id="mOut" class="on">صادر</button><button id="mRet">مرتجع</button></div></div>
-<div class="card"><label for="by">الاسم</label><input id="by" autocomplete="off"></div>
-<div class="card"><label for="cu">العميل</label><input id="cu" autocomplete="off" placeholder="اكتب أول حروف الاسم"><div id="cl"></div></div>
+<header><h1>حركات المخزن <span id="net">متصل</span></h1>
+<nav><button id="tScan" class="on">تسجيل</button><button id="tLog">السجل</button></nav></header>
+<div id="msg" role="status" aria-live="polite"></div>
+<main id="pScan">
+<div class="seg"><button id="mOut" class="on">صادر</button><button id="mRet">مرتجع</button></div>
+<div class="card two">
+  <div><label for="by">الاسم</label><input id="by" autocomplete="off"></div>
+  <div><label for="cu">العميل</label><input id="cu" autocomplete="off" placeholder="اكتب أول حروف الاسم"><div id="cl"></div></div>
+</div>
 <div class="card">
-  <button id="camB" style="width:100%">تشغيل الكاميرا</button>
-  <button id="picB" style="width:100%;margin-top:8px">صوّر الملصق</button>
-  <input id="pic" type="file" accept="image/*" capture="environment" style="display:none">
   <div id="cam"><video id="v" playsinline muted></video></div>
-  <div id="msg" role="status" aria-live="polite"></div>
-  <label for="cd" style="margin-top:10px">الملصق تالف؟ اكتب الكود أو اسم الصنف</label>
+  <button id="camB">تشغيل الكاميرا</button>
+  <button id="picB">صوّر الملصق</button>
+  <input id="pic" type="file" accept="image/*" capture="environment" style="display:none">
+  <label for="cd" style="margin-top:14px">الملصق تالف؟ اكتب الكود أو اسم الصنف</label>
   <input id="cd" autocomplete="off"><div id="sl"></div>
 </div>
 <div class="card"><h2>القطع</h2><div id="cart"></div></div>
-<div class="card"><h2>الحركات بالأيام (من الموبايل ده)</h2><div id="pend"></div><div id="hist"></div></div>
+</main>
+<main id="pLog" hidden><div id="hist"></div></main>
 <div id="bar"><button id="save" disabled>تسجيل</button></div>
 <script>
 const $ = i => document.getElementById(i);
@@ -70,7 +104,7 @@ function index() {
   data.items.forEach(i => { byCode[i[0]] = i; const n = norm(i[1]); (byName[n] = byName[n] || []).push(i) });
 }
 function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e }
-let mt; function msg(t, c) { const m = $('msg'); m.textContent = t; m.className = c; m.style.display = 'block'; clearTimeout(mt); if (c !== 'bad') mt = setTimeout(() => m.style.display = 'none', 5000) }
+let mt; function msg(t, c) { const m = $('msg'); m.textContent = t; m.className = c; m.style.display = 'block'; clearTimeout(mt); if (c !== 'bad') mt = setTimeout(() => m.style.display = 'none', 3500) }
 let ac; function beep(ok) {
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain();
     o.frequency.value = ok ? 1100 : 260; g.gain.value = .25; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + (ok ? .12 : .4)) } catch (e) {}
@@ -89,16 +123,16 @@ function add(code) {
   const it = byCode[code], x = cart.find(c => c.code === code);
   if (x) { if (x.qty < 99) x.qty++ } else cart.unshift({ code, name: it ? it[1] : '', qty: 1 });
   beep(true); draw();
-  msg((it ? it[1] : code + ' (كود جديد مش في القايمة)') + ' × ' + cart.find(c => c.code === code).qty, it ? 'ok' : 'info');
+  msg('\u2068' + (it ? it[1] : code + ' (كود جديد مش في القايمة)') + '\u2069 × ' + cart.find(c => c.code === code).qty, it ? 'ok' : 'info');
 }
 const openDays = {};
 function draw() {
   LS.set('cart', cart);
   const w = $('cart'); w.textContent = '';
-  if (!cart.length) w.append(el('div', 'لسه مفيش قطع. اعمل scan للملصق.'));
+  if (!cart.length) w.append(el('div', 'لسه مفيش قطع. اعمل scan للملصق.', 'empty'));
   cart.forEach((c, i) => {
     const r = el('div', null, 'it'), n = el('div', c.name || c.code, 'n'); n.append(el('small', c.code));
-    const p = el('button', '+'), q = el('b', c.qty), m = el('button', '−');
+    const p = el('button', '+', 'q'), q = el('b', c.qty), m = el('button', '−', 'q');
     p.setAttribute('aria-label', 'زوّد'); m.setAttribute('aria-label', 'نقّص');
     p.onclick = () => { if (c.qty < 99) c.qty++; draw() }; m.onclick = () => { if (--c.qty < 1) cart.splice(i, 1); draw() };
     r.append(n, p, q, m); w.append(r);
@@ -107,24 +141,73 @@ function draw() {
   $('save').textContent = n ? 'تسجيل ' + (ret ? 'مرتجع' : 'صادر') + ' (' + n + ' قطعة)' : 'تسجيل';
   $('save').disabled = !n || !cust;
   if (n && !cust) $('save').textContent = 'اختار العميل الأول';
-  $('pend').textContent = queue.length ? queue.length + ' حركة لسه مابعتتش. متقفلش الصفحة.' : '';
-  const h = $('hist'); h.textContent = '';
-  const days = new Map(), pad = n => String(n).padStart(2, '0');
-  hist.forEach(m => { const d = new Date(m.t), k = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); if (!days.has(k)) days.set(k, []); days.get(k).push(m) });
-  if (!hist.length) h.append(el('div', 'لسه مفيش حركات.'));
-  [...days].forEach(([k, ms], i) => {
-    const box = el('details'), sum = el('summary', new Date(ms[0].t).toLocaleDateString('ar-EG', { weekday: 'long' }) + ' ' + k);
-    const q = f => ms.filter(f).reduce((a, m) => a + m.qty, 0), back = q(m => m.sec === 'مرتجع');
-    sum.append(el('small', 'صادر ' + q(m => m.sec !== 'مرتجع') + ' قطعة' + (back ? ' | مرتجع ' + back : '')));
-    box.open = k in openDays ? openDays[k] : i === 0; box.ontoggle = () => { openDays[k] = box.open }; box.append(sum);
-    ms.forEach(m => {
-      const wait = queue.some(q => q.id === m.id), r = el('div', null, 'it'), d = el('div', (m.name || m.code) + ' × ' + m.qty, 'n');
-      d.append(el('small', m.sec + ' | ' + m.cust.trim() + ' | ' + new Date(m.t).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' | ' + (wait ? 'مستنية النت' : 'اتسجلت')));
-      r.append(d); box.append(r);
-    });
-    h.append(box);
+  $('save').classList.toggle('ret', ret);
+  net(); log();
+}
+function net() {
+  const n = $('net'); n.classList.toggle('wait', queue.length > 0 || !navigator.onLine);
+  n.textContent = queue.length ? queue.length + ' مستنية تتبعت' : navigator.onLine ? 'متصل' : 'مفيش نت';
+}
+const L = 'ar-EG-u-nu-latn', fmt = (t, o) => new Date(t).toLocaleString(L, o);
+const sums = ms => { let o = 0, b = 0; ms.forEach(m => m.sec === 'مرتجع' ? b += m.qty : o += m.qty); return 'صادر ' + o + (b ? ' | مرتجع ' + b : '') };
+let asking = '', deleting = '';
+/* سنة ثم شهر ثم يوم */
+function fold(box, ms, levels, path, first) {
+  const [lv, ...rest] = levels, g = new Map();
+  ms.forEach(m => { const k = lv.key(m.t); if (!g.has(k)) g.set(k, []); g.get(k).push(m) });
+  [...g].forEach(([k, list], i) => {
+    const id = path + '/' + k, d = el('details', null, lv.cls), s = el('summary');
+    s.append(el('span', lv.name(list[0].t)), el('small', sums(list)));
+    d.open = id in openDays ? openDays[id] : first && i === 0; d.ontoggle = () => { openDays[id] = d.open }; d.append(s);
+    if (rest.length) fold(d, list, rest, id, first && i === 0); else list.forEach(m => d.append(row(m)));
+    box.append(d);
   });
 }
+const LEVELS = [
+  { cls: 'y', key: t => new Date(t).getFullYear(), name: t => 'سنة ' + new Date(t).getFullYear() },
+  { cls: 'm', key: t => new Date(t).getMonth(), name: t => fmt(t, { month: 'long' }) + ' (' + (new Date(t).getMonth() + 1) + ')' },
+  { cls: 'd', key: t => new Date(t).getDate(), name: t => fmt(t, { weekday: 'long' }) + ' ' + fmt(t, { day: 'numeric', month: 'numeric', year: 'numeric' }).replace(/[\u200e\u200f]/g, '') }
+];
+function row(m) {
+  const wait = queue.some(q => q.id === m.id), r = el('div', null, 'it'), n = el('div', '\u2068' + (m.name || m.code) + '\u2069 × ' + m.qty, 'n');
+  n.append(el('small', m.sec + ' | ' + m.cust.trim() + ' | ' + fmt(m.t, { hour: 'numeric', minute: '2-digit' }) + (wait ? ' | مستنية تتبعت' : '')));
+  r.append(n);
+  if (deleting === m.id) { r.append(el('small', 'بيتحذف')); return r }
+  if (asking === m.id) {
+    const y = el('button', 'أكّد الحذف', 'yes'), c = el('button', 'رجوع');
+    y.onclick = () => del(m); c.onclick = () => { asking = ''; log() }; r.append(y, c);
+  } else { const x = el('button', 'حذف', 'del'); x.onclick = () => { asking = m.id; log() }; r.append(x) }
+  return r;
+}
+function log() {
+  const h = $('hist'); h.textContent = '';
+  if (!hist.length) { h.append(el('div', 'لسه مفيش حركات من الموبايل ده.', 'card empty')); return }
+  fold(h, [...hist].sort((a, b) => b.t - a.t), LEVELS, '', true);
+}
+async function del(m) {
+  asking = '';
+  if (queue.some(q => q.id === m.id) && sending) { msg('الحركة بتتبعت دلوقتي. استنى ثانية وجرّب تاني.', 'info'); log(); return }
+  deleting = m.id; log();
+  try {
+    if (queue.some(q => q.id === m.id)) { queue = queue.filter(q => q.id !== m.id); LS.set('queue', queue); if (!navigator.onLine) throw 0 }
+    await call('deleteMoves', [{ id: m.id, by: $('by').value.trim() }]);
+  } catch (e) {
+    if (e !== 0) { deleting = ''; msg('ماتحذفتش: ' + (navigator.onLine ? e.message : 'مفيش نت'), 'bad'); log(); return }
+  }
+  deleting = ''; hist = hist.filter(x => x.id !== m.id); LS.set('hist', hist); draw(); msg('اتحذفت', 'ok');
+}
+/* اللي اتمسح من Google Sheet يختفي من هنا كمان */
+async function check() {
+  const ids = hist.filter(m => !queue.some(q => q.id === m.id)).map(m => m.id); if (!ids.length) return;
+  try { const live = new Set(await call('checkMoves', ids)), n = hist.length;
+    hist = hist.filter(m => live.has(m.id) || !ids.includes(m.id)); if (hist.length !== n) { LS.set('hist', hist); draw() } } catch (e) {}
+}
+function tab(l) {
+  $('pLog').hidden = !l; $('pScan').hidden = l; $('bar').hidden = l; $('tLog').classList.toggle('on', l); $('tScan').classList.toggle('on', !l);
+  $('msg').style.display = 'none';
+  if (l) { stop(); asking = ''; log(); check() } scrollTo(0, 0);
+}
+$('tLog').onclick = () => tab(true); $('tScan').onclick = () => tab(false);
 function custList() {
   const w = $('cl'), q = norm($('cu').value); w.textContent = '';
   if (cust || !q) return;
@@ -141,7 +224,7 @@ function suggest() {
   if (!ws.length) return;
   data.items.map(i => { const t = norm(i[1] + ' ' + i[0] + ' ' + i[2]); return [ws.filter(x => t.includes(x)).length, i] })
     .filter(x => x[0] >= Math.max(1, Math.ceil(ws.length * .7))).sort((a, b) => b[0] - a[0]).slice(0, 8).forEach(([, i]) => {
-      const b = el('button', i[1] + ' | ' + i[0]); b.style.cssText = 'display:block;width:100%;text-align:right;margin-top:6px';
+      const b = el('button', i[1] + ' | ' + i[0]); 
       b.onclick = () => { $('cd').value = ''; w.textContent = ''; add(i[0]) }; w.append(b);
     });
 }
@@ -226,7 +309,7 @@ function flush() {
     if (queue.length) flush(); else msg('اتسجلت ✓', 'ok');
   }).catch(e => { sending = false; draw(); msg('لسه مابعتتش: ' + (navigator.onLine ? e.message : 'مفيش نت') + '. هتتبعت لوحدها.', 'bad') });
 }
-setInterval(flush, 15000); addEventListener('online', flush);
+setInterval(flush, 15000); addEventListener('online', () => { net(); flush() }); addEventListener('offline', net);
 index(); draw();
 call('getData').then(d => { data = d; LS.set('data', d); index(); custList() })
   .catch(e => { if (!data.items.length) msg('القوايم ماحملتش: ' + e.message, 'bad') });
