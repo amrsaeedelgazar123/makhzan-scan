@@ -25,6 +25,8 @@ video{display:block;width:100%;max-height:44vh;object-fit:cover}
 #save:disabled{background:#c3ccd1;border-color:#c3ccd1;color:#44525b}
 #pend{color:#7d2409;font-weight:700}
 h2{font-size:16px;margin:0 0 4px}
+details{border-top:1px solid #d3dbe0}details:first-child{border-top:0}
+summary{padding:12px 0;font-weight:700;cursor:pointer}summary small{display:block;font-weight:400;color:#566873}
 </style></head><body>
 <div class="card"><div class="seg"><button id="mOut" class="on">صادر</button><button id="mRet">مرتجع</button></div></div>
 <div class="card"><label for="by">الاسم</label><input id="by" autocomplete="off"></div>
@@ -39,7 +41,7 @@ h2{font-size:16px;margin:0 0 4px}
   <input id="cd" autocomplete="off"><div id="sl"></div>
 </div>
 <div class="card"><h2>القطع</h2><div id="cart"></div></div>
-<div class="card"><h2>آخر حركات من الموبايل ده</h2><div id="pend"></div><div id="hist"></div></div>
+<div class="card"><h2>الحركات بالأيام (من الموبايل ده)</h2><div id="pend"></div><div id="hist"></div></div>
 <div id="bar"><button id="save" disabled>تسجيل</button></div>
 <script>
 const $ = i => document.getElementById(i);
@@ -89,6 +91,7 @@ function add(code) {
   beep(true); draw();
   msg((it ? it[1] : code + ' (كود جديد مش في القايمة)') + ' × ' + cart.find(c => c.code === code).qty, it ? 'ok' : 'info');
 }
+const openDays = {};
 function draw() {
   LS.set('cart', cart);
   const w = $('cart'); w.textContent = '';
@@ -106,10 +109,20 @@ function draw() {
   if (n && !cust) $('save').textContent = 'اختار العميل الأول';
   $('pend').textContent = queue.length ? queue.length + ' حركة لسه مابعتتش. متقفلش الصفحة.' : '';
   const h = $('hist'); h.textContent = '';
-  hist.slice(0, 15).forEach(m => {
-    const wait = queue.some(q => q.id === m.id), r = el('div', null, 'it'), d = el('div', (m.name || m.code) + ' × ' + m.qty, 'n');
-    d.append(el('small', m.sec + ' | ' + m.cust.trim() + ' | ' + new Date(m.t).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' | ' + (wait ? 'مستنية النت' : 'اتسجلت')));
-    r.append(d); h.append(r);
+  const days = new Map(), pad = n => String(n).padStart(2, '0');
+  hist.forEach(m => { const d = new Date(m.t), k = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); if (!days.has(k)) days.set(k, []); days.get(k).push(m) });
+  if (!hist.length) h.append(el('div', 'لسه مفيش حركات.'));
+  [...days].forEach(([k, ms], i) => {
+    const box = el('details'), sum = el('summary', new Date(ms[0].t).toLocaleDateString('ar-EG', { weekday: 'long' }) + ' ' + k);
+    const q = f => ms.filter(f).reduce((a, m) => a + m.qty, 0), back = q(m => m.sec === 'مرتجع');
+    sum.append(el('small', 'صادر ' + q(m => m.sec !== 'مرتجع') + ' قطعة' + (back ? ' | مرتجع ' + back : '')));
+    box.open = k in openDays ? openDays[k] : i === 0; box.ontoggle = () => { openDays[k] = box.open }; box.append(sum);
+    ms.forEach(m => {
+      const wait = queue.some(q => q.id === m.id), r = el('div', null, 'it'), d = el('div', (m.name || m.code) + ' × ' + m.qty, 'n');
+      d.append(el('small', m.sec + ' | ' + m.cust.trim() + ' | ' + new Date(m.t).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' | ' + (wait ? 'مستنية النت' : 'اتسجلت')));
+      r.append(d); box.append(r);
+    });
+    h.append(box);
   });
 }
 function custList() {
@@ -200,7 +213,7 @@ $('save').onclick = () => {
   if (!cart.length || !cust) return;
   const t = Date.now(), by = $('by').value.trim(); if (!by) { msg('اكتب الاسم قبل التسجيل', 'bad'); $('by').focus(); return }
   const mv = cart.map(c => ({ id: newId(), t, sec: ret ? 'مرتجع' : cust[1], cust: cust[0], code: c.code, name: c.name, qty: c.qty, by, note: '' }));
-  queue = queue.concat(mv); hist = mv.concat(hist).slice(0, 50);
+  queue = queue.concat(mv); hist = mv.concat(hist).slice(0, 1000);
   const kept = LS.set('queue', queue); LS.set('hist', hist);
   cart = []; cust = null; $('cu').value = ''; mode(false); custList();
   msg(kept ? 'جاري الإرسال' : 'جاري الإرسال. متقفلش الصفحة لحد ما تتسجل.', 'info'); flush();
