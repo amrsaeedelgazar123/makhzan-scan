@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>حركات المخزن</title>
-<meta name="theme-color" content="#12506f">
+<meta name="v" content="6"><meta name="theme-color" content="#12506f">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#14242e;--mute:#566a76;--line:#d9e1e6;--bg:#eef2f4;--pri:#12506f;--pri2:#0c3a52;--ok:#146c3c;--red:#a8321a}
@@ -54,6 +54,7 @@ summary small{font-weight:600;color:var(--mute);text-align:left}
 .d>summary{font-weight:600}
 .del{color:var(--red);border-color:#dfb4a8;padding:4px 12px}
 .yes{background:var(--red);border-color:var(--red);color:#fff;padding:4px 12px}
+.state{color:var(--mute);font-size:14px;margin:0 4px 10px}
 [hidden]{display:none!important}
 </style></head><body>
 <header><h1>حركات المخزن <span id="net">متصل</span></h1>
@@ -96,7 +97,8 @@ async function call(fn, moves) {
   } finally { clearTimeout(tm) }
 }
 let data = LS.get('data', { items: [], cust: [] }), byCode = {}, byName = {}, ret = false, cust = null;
-let cart = LS.get('cart', []), queue = LS.get('queue', []), hist = LS.get('hist', []), sending = false;
+let cart = LS.get('cart', []), queue = LS.get('queue', []), hist = LS.get('hist', []), shared = LS.get('shared', []), admin = LS.get('admin', false), sending = false;
+const gone = new Set();
 const norm = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
   .replace(/[—–\-|()\[\]\/.,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 function index() {
@@ -142,7 +144,7 @@ function draw() {
   $('save').disabled = !n || !cust;
   if (n && !cust) $('save').textContent = 'اختار العميل الأول';
   $('save').classList.toggle('ret', ret);
-  net(); log();
+  net(); if (!$('pLog').hidden) log();
 }
 function net() {
   const n = $('net'); n.classList.toggle('wait', queue.length > 0 || !navigator.onLine);
@@ -150,7 +152,7 @@ function net() {
 }
 const L = 'ar-EG-u-nu-latn', fmt = (t, o) => new Date(t).toLocaleString(L, o);
 const sums = ms => { let o = 0, b = 0; ms.forEach(m => m.sec === 'مرتجع' ? b += m.qty : o += m.qty); return 'صادر ' + o + (b ? ' | مرتجع ' + b : '') };
-let asking = '', deleting = '';
+let asking = '', deleting = '', state = 'بحمّل السجل', loading = false;
 /* سنة ثم شهر ثم يوم */
 function fold(box, ms, levels, path, first) {
   const [lv, ...rest] = levels, g = new Map();
@@ -158,8 +160,10 @@ function fold(box, ms, levels, path, first) {
   [...g].forEach(([k, list], i) => {
     const id = path + '/' + k, d = el('details', null, lv.cls), s = el('summary');
     s.append(el('span', lv.name(list[0].t)), el('small', sums(list)));
-    d.open = id in openDays ? openDays[id] : first && i === 0; d.ontoggle = () => { openDays[id] = d.open }; d.append(s);
-    if (rest.length) fold(d, list, rest, id, first && i === 0); else list.forEach(m => d.append(row(m)));
+    d.open = id in openDays ? openDays[id] : first && i === 0; d.append(s);
+    let full = false; const fill = () => { if (!full) { full = true; list.forEach(m => d.append(row(m))) } };
+    d.ontoggle = () => { openDays[id] = d.open; if (d.open && !rest.length) fill() };
+    if (rest.length) fold(d, list, rest, id, first && i === 0); else if (d.open) fill();
     box.append(d);
   });
 }
@@ -170,19 +174,21 @@ const LEVELS = [
 ];
 function row(m) {
   const wait = queue.some(q => q.id === m.id), r = el('div', null, 'it'), n = el('div', '\u2068' + (m.name || m.code) + '\u2069 × ' + m.qty, 'n');
-  n.append(el('small', m.sec + ' | ' + m.cust.trim() + ' | ' + fmt(m.t, { hour: 'numeric', minute: '2-digit' }) + (wait ? ' | مستنية تتبعت' : '')));
+  n.append(el('small', m.sec + ' | ' + m.cust.trim() + ' | ' + fmt(m.t, { hour: 'numeric', minute: '2-digit' }) + (m.by ? ' | ' + m.by : '') + (wait ? ' | مستنية تتبعت' : '')));
   r.append(n);
   if (deleting === m.id) { r.append(el('small', 'بيتحذف')); return r }
   if (asking === m.id) {
     const y = el('button', 'أكّد الحذف', 'yes'), c = el('button', 'رجوع');
     y.onclick = () => del(m); c.onclick = () => { asking = ''; log() }; r.append(y, c);
-  } else { const x = el('button', 'حذف', 'del'); x.onclick = () => { asking = m.id; log() }; r.append(x) }
+  } else if (admin || hist.some(h => h.id === m.id)) { const x = el('button', 'حذف', 'del'); x.onclick = () => { asking = m.id; log() }; r.append(x) }
   return r;
 }
 function log() {
   const h = $('hist'); h.textContent = '';
-  if (!hist.length) { h.append(el('div', 'لسه مفيش حركات من الموبايل ده.', 'card empty')); return }
-  fold(h, [...hist].sort((a, b) => b.t - a.t), LEVELS, '', true);
+  const have = new Set(shared.map(m => m.id)), all = queue.filter(m => !have.has(m.id)).concat(shared).filter(m => !gone.has(m.id));
+  h.append(el('div', state, 'state'));
+  if (!all.length) { h.append(el('div', 'لسه مفيش حركات.', 'card empty')); return }
+  fold(h, all.sort((a, b) => b.t - a.t), LEVELS, '', true);
 }
 async function del(m) {
   asking = '';
@@ -194,18 +200,24 @@ async function del(m) {
   } catch (e) {
     if (e !== 0) { deleting = ''; msg('ماتحذفتش: ' + (navigator.onLine ? e.message : 'مفيش نت'), 'bad'); log(); return }
   }
-  deleting = ''; hist = hist.filter(x => x.id !== m.id); LS.set('hist', hist); draw(); msg('اتحذفت', 'ok');
+  deleting = ''; gone.add(m.id); hist = hist.filter(x => x.id !== m.id); LS.set('hist', hist); shared = shared.filter(x => x.id !== m.id); LS.set('shared', shared); draw(); msg('اتحذفت', 'ok');
 }
-/* اللي اتمسح من Google Sheet يختفي من هنا كمان */
-async function check() {
-  const ids = hist.filter(m => !queue.some(q => q.id === m.id)).map(m => m.id); if (!ids.length) return;
-  try { const live = new Set(await call('checkMoves', ids)), n = hist.length;
-    hist = hist.filter(m => live.has(m.id) || !ids.includes(m.id)); if (hist.length !== n) { LS.set('hist', hist); draw() } } catch (e) {}
+/* السجل المشترك من كل الموبايلات */
+async function load() {
+  if (loading) return; loading = true;
+  try {
+    const d = await call('getLog'), old = JSON.stringify(shared), was = admin, st = state;
+    shared = d.rows.map(r => ({ id: r[0], t: r[1], sec: r[2], cust: r[3], code: r[4], name: r[5], qty: r[6], by: r[7] })); admin = d.admin;
+    LS.set('shared', shared); LS.set('admin', admin);
+    state = 'كل الموبايلات | آخر تحديث ' + fmt(Date.now(), { hour: 'numeric', minute: '2-digit' });
+    if (!$('pLog').hidden && !asking && !deleting && (old !== JSON.stringify(shared) || was !== admin || st !== state)) log();
+  } catch (e) { state = navigator.onLine ? 'السجل ماتحدّثش: ' + e.message : 'مفيش نت. ده آخر سجل محفوظ.'; if (!$('pLog').hidden && !asking && !deleting) log() }
+  loading = false;
 }
 function tab(l) {
   $('pLog').hidden = !l; $('pScan').hidden = l; $('bar').hidden = l; $('tLog').classList.toggle('on', l); $('tScan').classList.toggle('on', !l);
   $('msg').style.display = 'none';
-  if (l) { stop(); asking = ''; log(); check() } scrollTo(0, 0);
+  if (l) { stop(); asking = ''; log(); load() } scrollTo(0, 0);
 }
 $('tLog').onclick = () => tab(true); $('tScan').onclick = () => tab(false);
 function custList() {
@@ -306,11 +318,19 @@ function flush() {
   const batch = queue.slice(0, 100);
   call('saveMoves', batch).then(ids => {
     sending = false; const s = new Set(ids); queue = queue.filter(q => !s.has(q.id)); LS.set('queue', queue); draw();
-    if (queue.length) flush(); else msg('اتسجلت ✓', 'ok');
+    if (queue.length) flush(); else { msg('اتسجلت ✓', 'ok'); load() }
   }).catch(e => { sending = false; draw(); msg('لسه مابعتتش: ' + (navigator.onLine ? e.message : 'مفيش نت') + '. هتتبعت لوحدها.', 'bad') });
 }
-setInterval(flush, 15000); addEventListener('online', () => { net(); flush() }); addEventListener('offline', net);
+setInterval(flush, 15000); setInterval(() => { if (!$('pLog').hidden && !document.hidden) load() }, 20000); addEventListener('online', () => { net(); flush() }); addEventListener('offline', net);
 index(); draw();
+/* لو فيه نسخة أحدث من الصفحة، يفتحها لوحده */
+(async () => {
+  try {
+    const mine = document.querySelector('meta[name=v]').content, t = await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text();
+    const v = (t.match(/name="v" content="(\d+)"/) || [])[1];
+    if (v && v !== mine && !location.search.includes('v=' + v) && !cart.length) location.replace(location.pathname + '?v=' + v + location.hash);
+  } catch (e) {}
+})();
 call('getData').then(d => { data = d; LS.set('data', d); index(); custList() })
   .catch(e => { if (!data.items.length) msg('القوايم ماحملتش: ' + e.message, 'bad') });
 flush();
